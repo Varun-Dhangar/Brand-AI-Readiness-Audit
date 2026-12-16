@@ -1,0 +1,75 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Brand AI-Readiness Audit Report",
+  "description": "Superset of the Round-3 required audit report schema. Every field the handout requires is required here; the additional fields are optional extras this marketplace emits.",
+  "type": "object",
+  "required": ["site", "audited_at", "summary", "findings"],
+  "properties": {
+    "site": {"type": "string", "description": "The audited site (as given, or its canonical origin)."},
+    "audited_at": {"type": "string", "description": "ISO-8601 UTC timestamp."},
+    "report_version": {"type": "string"},
+    "marketplace": {
+      "type": "object",
+      "properties": {
+        "name": {"type": "string"},
+        "version": {"type": "string"},
+        "entrypoint": {"type": "string"}
+      }
+    },
+    "summary": {
+      "type": "object",
+      "required": ["total_findings", "critical", "high", "medium"],
+      "properties": {
+        "total_findings": {"type": "integer", "minimum": 0},
+        "critical": {"type": "integer", "minimum": 0},
+        "high": {"type": "integer", "minimum": 0},
+        "medium": {"type": "integer", "minimum": 0},
+        "low": {"type": "integer", "minimum": 0},
+        "by_category": {"type": "object"}
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "title", "severity", "evidence", "suggested_action"],
+        "properties": {
+          "id": {"type": "string", "pattern": "^F-[0-9]{3,}$"},
+          "title": {"type": "string", "minLength": 3},
+          "severity": {"enum": ["critical", "high", "medium", "low"]},
+          "evidence": {"type": "string", "minLength": 10},
+          "suggested_action": {
+            "type": "object",
+            "required": ["summary", "priority"],
+            "properties": {
+              "summary": {"type": "string", "minLength": 5},
+              "priority": {"enum": ["critical", "high", "medium", "low"]},
+              "details": {"type": "string"},
+              "verification": {"type": "string"}
+            }
+          },
+          "category": {"enum": ["discoverability", "trust", "engagement"]},
+          "mechanism": {
+            "enum": ["A", "B", "C", "D", "E", "F"],
+            "description": "Which appendix mechanism this finding traces back to: A crawler access, B how assistants pick sources, C machine readability, D cross-web agreement and entity identity, E personalisation / on-site context, F summarisation of long content."
+          },
+          "detection": {"enum": ["deterministic", "agent", "hybrid"]},
+          "confidence": {"enum": ["high", "medium", "low"]},
+          "affected_urls": {"type": "array", "items": {"type": "string"}},
+          "affected_count": {"type": "integer", "minimum": 0},
+          "pagerank_mass_affected": {"type": "number", "minimum": 0, "maximum": 1},
+          "severity_reason": {"type": "string"},
+          "produced_by": {"type": "string"},
+          "data": {"type": "object"}
+        }
+      }
+    },
+    "suggested_actions_prioritised": {"type": "array"},
+    "proactive_recommendations": {"type": "array"},
+    "scores": {"type": "object"},
+    "coverage": {"type": "object"},
+    "graph_summary": {"type": "object"},
+    "agent_adjudication": {"type": "object"},
+    "limitations": {"type": "array", "items": {"type": "string"}}
+  }
+}

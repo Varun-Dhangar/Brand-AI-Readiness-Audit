@@ -1,0 +1,44 @@
+{
+  "name": "brand-ai-readiness-audit",
+  "version": "1.0.0",
+  "description": "Audits any website for the reasons AI assistants fail to find, trust and cite it, and the reasons human visitors who do arrive fail to engage. Deterministic link-graph/PageRank evidence collection wrapped in agent (LLM) adjudication; emits one prioritized audit report.",
+  "license": "MIT",
+  "entrypoint": "audit-orchestrator",
+  "skills": [
+    {
+      "id": "audit-orchestrator",
+      "path": "skills/audit-orchestrator",
+      "entrypoint": true,
+      "role": "Receives the audit request, sequences the other four skills, adjudicates the evidence they collect, merges everything into the single fixed-schema audit report."
+    },
+    {
+      "id": "site-graph-pagerank",
+      "path": "skills/site-graph-pagerank",
+      "role": "Bounded, robots-aware crawl of one site; builds the internal link graph, computes PageRank (uniform + crawl-entry-biased) and graph-shape metrics; allocates the audit budget. Shared evidence substrate for every other skill."
+    },
+    {
+      "id": "crawl-render-audit",
+      "path": "skills/crawl-render-audit",
+      "role": "Off-site discoverability: crawler access, JS-render gaps, machine-readability of facts, structured-data presence and validity, AI-agent access surfaces."
+    },
+    {
+      "id": "freshness-corroboration",
+      "path": "skills/freshness-corroboration",
+      "role": "Off-site trust: claim extractability, staleness, single-source fragility, cross-web corroboration and entity disambiguation."
+    },
+    {
+      "id": "engagement-audit",
+      "path": "skills/engagement-audit",
+      "role": "On-site engagement: orientation, above-the-fold clarity, navigational health, dead ends, context retention and next-step availability."
+    }
+  ],
+  "capabilities": {
+    "read_only": true,
+    "network": "outbound HTTP(S) GET/HEAD to the audited site only (plus the executing agent's own web-search tool, if it has one)",
+    "authenticated_actions": false,
+    "site_modifying_actions": false,
+    "respects_robots_txt": true,
+    "runtime_target_seconds": 300,
+    "runtime_dependencies": "Python 3.8+ standard library only; optional accelerators (requests, beautifulsoup4, networkx, playwright) are auto-detected and never required"
+  }
+}

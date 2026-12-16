@@ -1,0 +1,41 @@
+# macOS
+.DS_Store
+__MACOSX/
+._*
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+.pytest_cache/
+
+# Virtual environments
+venv/
+.venv/
+env/
+
+# API keys and credentials
+.env
+.env.*
+!.env.example
+credentials.json
+secrets.json
+
+# IDE
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Generated audit outputs
+/report.json
+/agent_output.json
+/crawl/
+/graph/
+/collect/
+
+# Build files
+build/
+dist/

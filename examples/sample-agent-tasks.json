@@ -1,0 +1,1083 @@
+{
+  "site": "http://127.0.0.1:8099/",
+  "protocol": "See references/agent-adjudication-protocol.md. Answer only from the payload supplied with each task; never assert a fact about the site that is not in the evidence. Write the result to agent_output.json.",
+  "expected_output_shape": {
+    "page_types": {
+      "<url>": {
+        "type": "...",
+        "commercial_importance": "high|medium|low"
+      }
+    },
+    "gate_decisions": {
+      "<finding_key>": {
+        "confirmed": true,
+        "note": "why"
+      }
+    },
+    "findings": [
+      {
+        "key": "kebab-case-key",
+        "title": "...",
+        "severity_base": "critical|high|medium|low",
+        "category": "discoverability|trust|engagement",
+        "mechanism": "A|B|C|D|E|F",
+        "evidence": "must quote or cite the supplied evidence",
+        "affected_urls": [
+          "..."
+        ],
+        "confidence": "high|medium|low",
+        "suggested_action": {
+          "summary": "...",
+          "priority": "...",
+          "details": "...",
+          "verification": "..."
+        }
+      }
+    ],
+    "proactive": [
+      {
+        "key": "...",
+        "title": "...",
+        "rationale": "...",
+        "priority": "...",
+        "effort": "..."
+      }
+    ],
+    "tool_availability": {
+      "web_search": false,
+      "fetch": false
+    }
+  },
+  "gates_to_resolve": [
+    {
+      "finding_key": "thin-served-text",
+      "skill": "crawl-render-audit",
+      "gate": {
+        "requires_agent_confirmation": "Confirm these pages are meant to carry content (not a login, redirect or utility page)."
+      },
+      "title": "Pages serve very little readable text",
+      "evidence": "7 page(s) serve under 120 words of extractable text with no <noscript> fallback: http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/, http://127.0.0.1:8099/orphan",
+      "affected_urls": [
+        "http://127.0.0.1:8099/",
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing"
+      ]
+    },
+    {
+      "finding_key": "pages-linked-only-from-boilerplate",
+      "skill": "engagement-audit",
+      "gate": {
+        "escalate_if_page_type_in": [
+          "pricing",
+          "product",
+          "service",
+          "contact",
+          "signup",
+          "about"
+        ],
+        "escalate_to": "high",
+        "note": "A commercially important page reachable only from the footer is a real defect; a legal or utility page there is normal."
+      },
+      "title": "Pages that appear only in the footer or global nav",
+      "evidence": "4 page(s) receive inbound links exclusively from site-wide boilerplate (header/footer/nav) and never from the body of any page: http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/pricing, http://127.0.0.1:8099/products/b. Nothing in the site's actual content ever leads a reader to them, and repeated boilerplate links carry little weight.",
+      "affected_urls": [
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/b"
+      ]
+    },
+    {
+      "finding_key": "no-next-step-offered",
+      "skill": "engagement-audit",
+      "gate": {
+        "requires_agent_confirmation": "Confirm from the page text that no next step is offered; some pages legitimately have none (legal, archive, confirmation pages)."
+      },
+      "title": "Important pages offer no obvious next action",
+      "evidence": "7 of the highest-PageRank pages contain no recognisable call to action in their text or link anchors: http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/products/b, http://127.0.0.1:8099/orphan, http://127.0.0.1:8099/products/a",
+      "affected_urls": [
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "audit-orchestrator:page-type:01",
+      "type": "page_type_classification",
+      "instruction": "Classify each page below into exactly one of: homepage, product, pricing, service, about, contact, signup, booking, location, case-study, article, listing, docs, legal, utility, other. Judge from the title, headings and text excerpt only - never from the URL pattern alone, which differs from site to site. Also mark commercial_importance as high / medium / low: high means a page a prospective customer needs in order to buy, book, or make contact. Return {\"page_types\": {\"<url>\": {\"type\": ..., \"commercial_importance\": ...}}}.",
+      "payload": {
+        "pages": [
+          {
+            "url": "http://127.0.0.1:8099/deadend",
+            "title": "Contact",
+            "headings": [
+              "Contact"
+            ],
+            "excerpt": "Contact Email us. \u00a9 2016 Acme",
+            "pagerank_rank": 1,
+            "pagerank_percentile": 1.0,
+            "hops_from_home": 1,
+            "inbound_links": 8,
+            "inbound_content_links": 0
+          },
+          {
+            "url": "http://127.0.0.1:8099/",
+            "title": "Acme Widget Co",
+            "headings": [
+              "Acme Widget Co"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide . Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 2,
+            "pagerank_percentile": 0.875,
+            "hops_from_home": 0,
+            "inbound_links": 7,
+            "inbound_content_links": 0
+          },
+          {
+            "url": "http://127.0.0.1:8099/about",
+            "title": "About",
+            "headings": [
+              "About Acme",
+              "Our Story"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 3,
+            "pagerank_percentile": 0.75,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 1
+          },
+          {
+            "url": "http://127.0.0.1:8099/blog/one",
+            "title": "How widgets work",
+            "headings": [
+              "How widgets work"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog How widgets work Widgets work by widgeting. Published 2016-01-02. Widget A Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 4,
+            "pagerank_percentile": 0.625,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 1
+          },
+          {
+            "url": "http://127.0.0.1:8099/legacy",
+            "title": "Legacy Widgets",
+            "headings": [
+              "Legacy Widgets"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog Legacy Widgets Last updated 2016-03-04. Prices as of 2016. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 5,
+            "pagerank_percentile": 0.5,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 0
+          },
+          {
+            "url": "http://127.0.0.1:8099/pricing",
+            "title": "Pricing",
+            "headings": [
+              "Pricing"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 6,
+            "pagerank_percentile": 0.375,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 0
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/a",
+            "title": "Widget A",
+            "headings": [],
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 7,
+            "pagerank_percentile": 0.25,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 1
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/b",
+            "title": "Widget B",
+            "headings": [],
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 8,
+            "pagerank_percentile": 0.125,
+            "hops_from_home": 1,
+            "inbound_links": 7,
+            "inbound_content_links": 0
+          },
+          {
+            "url": "http://127.0.0.1:8099/orphan",
+            "title": "Widget Sizing Guide",
+            "headings": [
+              "Widget Sizing Guide"
+            ],
+            "excerpt": "Home About Widget A Widget B Blog Widget Sizing Guide A long, useful guide nothing links to. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co.",
+            "pagerank_rank": 9,
+            "pagerank_percentile": 0.0,
+            "hops_from_home": null,
+            "inbound_links": 0,
+            "inbound_content_links": 0
+          }
+        ]
+      },
+      "emit": {
+        "produces": "page_types, consumed by gate resolution and by the importance-vs-authority cross-check"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:01",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/deadend",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Contact",
+        "h1": [
+          "Contact"
+        ],
+        "meta_description": "",
+        "served_word_count": 6,
+        "served_text_excerpt": "Contact Email us. \u00a9 2016 Acme"
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:02",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Acme Widget Co",
+        "h1": [
+          "Acme Widget Co"
+        ],
+        "meta_description": "",
+        "served_word_count": 48,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide . Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:03",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/about",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "About",
+        "h1": [
+          "About Acme",
+          "Our Story"
+        ],
+        "meta_description": "",
+        "served_word_count": 48,
+        "served_text_excerpt": "Home About Widget A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:04",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/blog/one",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "How widgets work",
+        "h1": [
+          "How widgets work"
+        ],
+        "meta_description": "",
+        "served_word_count": 33,
+        "served_text_excerpt": "Home About Widget A Widget B Blog How widgets work Widgets work by widgeting. Published 2016-01-02. Widget A Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:05",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/legacy",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Legacy Widgets",
+        "h1": [
+          "Legacy Widgets"
+        ],
+        "meta_description": "",
+        "served_word_count": 31,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Legacy Widgets Last updated 2016-03-04. Prices as of 2016. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:06",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/pricing",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Pricing",
+        "h1": [
+          "Pricing"
+        ],
+        "meta_description": "",
+        "served_word_count": 32,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:07",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/products/a",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Widget A",
+        "h1": [],
+        "meta_description": "",
+        "served_word_count": 22,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:08",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/products/b",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Widget B",
+        "h1": [],
+        "meta_description": "",
+        "served_word_count": 22,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:quotability:09",
+      "type": "quotability_review",
+      "url": "http://127.0.0.1:8099/orphan",
+      "instruction": "Read the served text below (this is what a machine sees before any JavaScript runs). Decide: (a) does it state, in one plain sentence, what this page/brand is - answer yes/no and quote the sentence if yes; (b) are the page's key facts (what it is, price, who it is for) present as sentences rather than implied by layout, images or marketing phrasing. Quote only text that appears below. If the text is empty or boilerplate, say so - do not infer content.",
+      "payload": {
+        "title": "Widget Sizing Guide",
+        "h1": [
+          "Widget Sizing Guide"
+        ],
+        "meta_description": "",
+        "served_word_count": 32,
+        "served_text_excerpt": "Home About Widget A Widget B Blog Widget Sizing Guide A long, useful guide nothing links to. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "facts-not-stated-plainly",
+        "when": "the page does not state its subject and key facts in plain sentences in the served text",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "B"
+      }
+    },
+    {
+      "task_id": "crawl-render-audit:schema-fit:01",
+      "type": "schema_fit_review",
+      "instruction": "Given the page types present on this site and the schema.org types actually found, decide which schema types are MISSING that this site's content would justify (e.g. Product/Offer for a shop, FAQPage where a FAQ exists, Article for posts, LocalBusiness for a physical business). Do not recommend a type unless the corresponding content exists on the site. Name the specific URLs that should carry each type.",
+      "payload": {
+        "types_seen": {},
+        "jsonld_coverage": 0.0,
+        "page_samples": [
+          {
+            "url": "http://127.0.0.1:8099/deadend",
+            "title": "Contact",
+            "section": "deadend",
+            "excerpt": "Contact Email us. \u00a9 2016 Acme"
+          },
+          {
+            "url": "http://127.0.0.1:8099/",
+            "title": "Acme Widget Co",
+            "section": "(root)",
+            "excerpt": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide . Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/about",
+            "title": "About",
+            "section": "about",
+            "excerpt": "Home About Widget A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/blog/one",
+            "title": "How widgets work",
+            "section": "blog",
+            "excerpt": "Home About Widget A Widget B Blog How widgets work Widgets work by widgeting. Published 2016-01-02. Widget A Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/legacy",
+            "title": "Legacy Widgets",
+            "section": "legacy",
+            "excerpt": "Home About Widget A Widget B Blog Legacy Widgets Last updated 2016-03-04. Prices as of 2016. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/pricing",
+            "title": "Pricing",
+            "section": "pricing",
+            "excerpt": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/a",
+            "title": "Widget A",
+            "section": "products",
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/b",
+            "title": "Widget B",
+            "section": "products",
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/orphan",
+            "title": "Widget Sizing Guide",
+            "section": "orphan",
+            "excerpt": "Home About Widget A Widget B Blog Widget Sizing Guide A long, useful guide nothing links to. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          }
+        ]
+      },
+      "emit": {
+        "finding_key": "schema-type-gap",
+        "when": "content of a given type exists but the matching schema.org type is absent",
+        "severity_base": "medium",
+        "category": "discoverability",
+        "mechanism": "C"
+      }
+    },
+    {
+      "task_id": "freshness-corroboration:claim-extraction:01",
+      "type": "claim_extraction",
+      "instruction": "From the page excerpts below, extract the 5-8 checkable claims this brand makes about itself that an assistant would be asked to repeat (what it does, founding year, location, size, pricing, notable customers, certifications, awards). Quote each claim verbatim and give the URL it came from. Extract ONLY claims that appear in the text below - never fill a gap from prior knowledge. If a claim type is absent, record it as absent.",
+      "payload": {
+        "brand_candidates": [
+          "Acme Widget Co"
+        ],
+        "pattern_matches": {
+          "founding_year": "get A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blo",
+          "pricing": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Wid",
+          "what_it_does": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget",
+          "scale": "n 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016"
+        },
+        "pages": [
+          {
+            "url": "http://127.0.0.1:8099/deadend",
+            "title": "Contact",
+            "excerpt": "Contact Email us. \u00a9 2016 Acme"
+          },
+          {
+            "url": "http://127.0.0.1:8099/",
+            "title": "Acme Widget Co",
+            "excerpt": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide . Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/about",
+            "title": "About",
+            "excerpt": "Home About Widget A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/blog/one",
+            "title": "How widgets work",
+            "excerpt": "Home About Widget A Widget B Blog How widgets work Widgets work by widgeting. Published 2016-01-02. Widget A Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/legacy",
+            "title": "Legacy Widgets",
+            "excerpt": "Home About Widget A Widget B Blog Legacy Widgets Last updated 2016-03-04. Prices as of 2016. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/pricing",
+            "title": "Pricing",
+            "excerpt": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/a",
+            "title": "Widget A",
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/b",
+            "title": "Widget B",
+            "excerpt": "Home About Widget A Widget B Blog Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+          }
+        ]
+      },
+      "emit": {
+        "produces": "claims[] used by the corroboration task below"
+      }
+    },
+    {
+      "task_id": "freshness-corroboration:corroboration:01",
+      "type": "corroboration_check",
+      "requires_tool": "web_search (optional)",
+      "instruction": "For each claim extracted above, check whether independent sources state the same thing. If you have a web-search or browsing tool: search for the claim, count how many DISTINCT domains that are not owned by this brand state it, and note any source that contradicts it. If you have no such tool: do not guess. Instead mark every claim 'corroboration_unverified' and lower the confidence of any finding you raise from it to 'low', saying explicitly in the evidence that off-site verification was not available in this run.",
+      "emit": {
+        "finding_key": "claim-uncorroborated | claim-contradicted",
+        "when": "a load-bearing claim appears on no independent domain, or an independent source states something different",
+        "severity_base": "medium",
+        "category": "trust",
+        "mechanism": "D",
+        "evidence_requirement": "name the domains checked and what each said; never assert a source exists without having fetched it"
+      }
+    },
+    {
+      "task_id": "freshness-corroboration:entity-ambiguity:01",
+      "type": "entity_ambiguity_review",
+      "requires_tool": "web_search (optional)",
+      "instruction": "Judge how confusable this brand name is: is it a common word or phrase, does it collide with a better-known company, product, place or person, and do the site's own signals (sameAs links, distinctive descriptor near the name, category words in titles) do enough to separate it? Use search if available to check what the name actually returns. Raise a finding only if there is a concrete collision or a concrete missing disambiguation signal - not merely because the name is short.",
+      "payload": {
+        "brand_candidates": [
+          "Acme Widget Co"
+        ],
+        "identity_links": {},
+        "same_as": [],
+        "home_title": "Acme Widget Co",
+        "home_excerpt": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide . Home About Pricing Legacy Contact Widget A Widget B Blog \u00a9 2016 Acme Widget Co."
+      },
+      "emit": {
+        "finding_key": "entity-ambiguity-risk",
+        "severity_base": "medium",
+        "category": "trust",
+        "mechanism": "D"
+      }
+    },
+    {
+      "task_id": "freshness-corroboration:sameas-verification:01",
+      "type": "identity_link_verification",
+      "requires_tool": "web_search or fetch (optional)",
+      "instruction": "For each sameAs / identity URL listed, confirm it resolves and describes the SAME entity as this site (same name, same description, not a namesake or a dead profile). Report any link that is broken, abandoned (no activity for years) or points at a different entity. Skip this task and say so if you cannot fetch external URLs.",
+      "payload": {
+        "same_as": [],
+        "identity_domains": {}
+      },
+      "emit": {
+        "finding_key": "identity-link-broken-or-mismatched",
+        "severity_base": "medium",
+        "category": "trust",
+        "mechanism": "D"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:01",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/deadend",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Contact",
+        "headings": [
+          "Contact"
+        ],
+        "above_fold_text": "Contact Email us.",
+        "link_anchors_sample": [],
+        "pagerank_rank": 1,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:02",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Acme Widget Co",
+        "headings": [
+          "Acme Widget Co"
+        ],
+        "above_fold_text": "Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget-related purposes. Learn more and see the guide .",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Learn more",
+          "see the guide",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 2,
+        "hops_from_home": 0
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:03",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/about",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "About",
+        "headings": [
+          "About Acme",
+          "Our Story"
+        ],
+        "above_fold_text": "About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Read the blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 3,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:04",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/blog/one",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "How widgets work",
+        "headings": [
+          "How widgets work"
+        ],
+        "above_fold_text": "How widgets work Widgets work by widgeting. Published 2016-01-02. Widget A",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Widget A",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 4,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:05",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/legacy",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Legacy Widgets",
+        "headings": [
+          "Legacy Widgets"
+        ],
+        "above_fold_text": "Legacy Widgets Last updated 2016-03-04. Prices as of 2016.",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 5,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:06",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/pricing",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Pricing",
+        "headings": [
+          "Pricing"
+        ],
+        "above_fold_text": "Pricing Plans start at $49 per month. Enterprise is custom.",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 6,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:07",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/products/a",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Widget A",
+        "headings": [],
+        "above_fold_text": "",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 7,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:08",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/products/b",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Widget B",
+        "headings": [],
+        "above_fold_text": "",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 8,
+        "hops_from_home": 1
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:orientation:09",
+      "type": "orientation_review",
+      "url": "http://127.0.0.1:8099/orphan",
+      "instruction": "Imagine a visitor who has just been sent here by an AI assistant's answer and has no other context. From the text below alone, decide: (1) within the first screen of content, is it clear what this page is and who it is for - quote the sentence that does it, or say none does; (2) is there a specific, obvious next action; (3) does the page answer the question that would have caused an assistant to cite it, or does it only market. Judge only from the text supplied.",
+      "payload": {
+        "title": "Widget Sizing Guide",
+        "headings": [
+          "Widget Sizing Guide"
+        ],
+        "above_fold_text": "Widget Sizing Guide A long, useful guide nothing links to.",
+        "link_anchors_sample": [
+          "Home",
+          "About",
+          "Widget A",
+          "Widget B",
+          "Blog",
+          "Home",
+          "About",
+          "Pricing",
+          "Legacy",
+          "Contact",
+          "Widget A",
+          "Widget B",
+          "Blog"
+        ],
+        "pagerank_rank": 9,
+        "hops_from_home": null
+      },
+      "emit": {
+        "finding_key": "weak-above-fold-orientation | no-next-step-offered | marketing-without-substance",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E",
+        "evidence_requirement": "quote the page text you judged, or state explicitly that the relevant text is absent"
+      }
+    },
+    {
+      "task_id": "engagement-audit:journey:01",
+      "type": "journey_review",
+      "instruction": "Using the link-graph summary below, judge whether a visitor who lands on a high-PageRank page can plausibly reach the page that would answer a buying question (pricing, contact, product detail) without returning to the homepage. Name the specific missing link if not. Base this only on the links listed.",
+      "payload": {
+        "metrics": {
+          "avg_depth": 0.89,
+          "avg_out_degree": 6.33,
+          "boilerplate_only_pages": 4,
+          "boilerplate_only_ratio": 0.444,
+          "broken_internal_pages": 1,
+          "crawl_truncated": false,
+          "dangling_pages": 1,
+          "dangling_ratio": 0.111,
+          "deep_pages_4plus_hops": 0,
+          "edges": 57,
+          "link_discovery_exhausted": true,
+          "max_depth_seen": 1,
+          "median_response_ms": 2,
+          "nav_core_size": 8,
+          "nodes": 9,
+          "orphan_pages": 1,
+          "pagerank_entropy_normalised": 0.9786,
+          "pagerank_gini": 0.0931,
+          "pagerank_iterations": 8,
+          "pagerank_mass_top3": 0.3731,
+          "sitemap_seeded_pages": 1,
+          "unreachable_from_home": 1
+        },
+        "top_pages": [
+          {
+            "url": "http://127.0.0.1:8099/deadend",
+            "title": "Contact",
+            "hops_from_home": 1,
+            "out_links_sample": []
+          },
+          {
+            "url": "http://127.0.0.1:8099/",
+            "title": "Acme Widget Co",
+            "hops_from_home": 0,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/a",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/about",
+            "title": "About",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/a",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/blog/one",
+            "title": "How widgets work",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/a",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/legacy",
+            "title": "Legacy Widgets",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/a",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/pricing",
+            "title": "Pricing",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/products/a",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/a",
+            "title": "Widget A",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/b"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/b",
+            "title": "Widget B",
+            "hops_from_home": 1,
+            "out_links_sample": [
+              "http://127.0.0.1:8099/",
+              "http://127.0.0.1:8099/about",
+              "http://127.0.0.1:8099/blog/one",
+              "http://127.0.0.1:8099/deadend",
+              "http://127.0.0.1:8099/legacy",
+              "http://127.0.0.1:8099/pricing",
+              "http://127.0.0.1:8099/products/a"
+            ]
+          }
+        ]
+      },
+      "emit": {
+        "finding_key": "broken-visitor-journey",
+        "severity_base": "medium",
+        "category": "engagement",
+        "mechanism": "E"
+      }
+    }
+  ]
+}

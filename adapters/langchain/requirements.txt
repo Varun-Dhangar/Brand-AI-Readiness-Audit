@@ -1,0 +1,10 @@
+# Optional. Needed ONLY by adapters/langchain/, never by the skills themselves.
+# The marketplace runs on the Python standard library alone; nothing here is
+# installed or imported by anything under skills/.
+
+langchain-core>=0.3,<2
+langgraph>=0.2,<2          # optional inside the optional: --no-graph runs without it
+
+# Pick the provider you actually use; neither is required for --model stub.
+# langchain-anthropic>=0.3
+# langchain-openai>=0.2

@@ -1,0 +1,1040 @@
+{
+  "site": "http://127.0.0.1:8099/",
+  "audited_at": "2026-09-05T10:44:06Z",
+  "report_version": "1.0",
+  "marketplace": {
+    "name": "brand-ai-readiness-audit",
+    "version": "1.0.0",
+    "entrypoint": "audit-orchestrator"
+  },
+  "summary": {
+    "total_findings": 23,
+    "critical": 0,
+    "high": 9,
+    "medium": 12,
+    "low": 2,
+    "by_category": {
+      "discoverability": 9,
+      "trust": 5,
+      "engagement": 9
+    }
+  },
+  "findings": [
+    {
+      "id": "F-001",
+      "title": "Pages serve very little readable text",
+      "severity": "high",
+      "evidence": "7 page(s) serve under 120 words of extractable text with no <noscript> fallback: http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/, http://127.0.0.1:8099/orphan [Confirmed by review: reviewed against the supplied evidence]",
+      "suggested_action": {
+        "summary": "Add real prose to these pages - at minimum a sentence that states what the page is about in plain, quotable language.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "discoverability",
+      "mechanism": "C",
+      "detection": "hybrid",
+      "confidence": "medium",
+      "affected_urls": [
+        "http://127.0.0.1:8099/",
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing"
+      ],
+      "affected_count": 7,
+      "pagerank_mass_affected": 0.761,
+      "scope": "pages",
+      "severity_reason": "escalated: affected pages carry 76% of the site's internal PageRank",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-002",
+      "title": "Important pages offer no obvious next action",
+      "severity": "high",
+      "evidence": "7 of the highest-PageRank pages contain no recognisable call to action in their text or link anchors: http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/products/b, http://127.0.0.1:8099/orphan, http://127.0.0.1:8099/products/a [Confirmed by review: reviewed against the supplied evidence]",
+      "suggested_action": {
+        "summary": "Add one clear, specific next step per page, worded as the action the reader wants (\"See pricing\", \"Book a 20-minute call\") rather than a generic \"Learn more\".",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "E",
+      "detection": "hybrid",
+      "confidence": "medium",
+      "affected_urls": [
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 7,
+      "pagerank_mass_affected": 0.7464,
+      "scope": "pages",
+      "severity_reason": "escalated: affected pages carry 75% of the site's internal PageRank",
+      "produced_by": "engagement-audit",
+      "data": {}
+    },
+    {
+      "id": "F-003",
+      "title": "Commercially important pages sit at the bottom of the site's own link structure",
+      "severity": "high",
+      "evidence": "4 page(s) classified as commercially important hold weak positions in the internal link graph, together carrying only 49.3% of internal PageRank: http://127.0.0.1:8099/deadend (contact): no links from any page's body content; http://127.0.0.1:8099/pricing (pricing): PageRank percentile 0.38 (rank 6 of 9), no links from any page's body content; http://127.0.0.1:8099/products/a (product): PageRank percentile 0.25 (rank 7 of 9); http://127.0.0.1:8099/products/b (product): PageRank percentile 0.12 (rank 8 of 9), no links from any page's body content",
+      "suggested_action": {
+        "summary": "Link these pages from the body content of the pages that already hold the site's link weight, and add them to the primary navigation where they belong.",
+        "priority": "high",
+        "details": "Structural authority follows links. A pricing or contact page that only the footer points at is hard for a visitor to reach and carries little weight for a crawler deciding what this site is mainly about.",
+        "verification": "Re-run the audit and confirm the page's PageRank percentile and inbound content-link count have risen."
+      },
+      "category": "engagement",
+      "mechanism": "A",
+      "detection": "hybrid",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 4,
+      "pagerank_mass_affected": 0.4926,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "audit-orchestrator",
+      "data": {
+        "buried": [
+          {
+            "url": "http://127.0.0.1:8099/deadend",
+            "type": "contact",
+            "reasons": [
+              "no links from any page's body content"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/pricing",
+            "type": "pricing",
+            "reasons": [
+              "PageRank percentile 0.38 (rank 6 of 9)",
+              "no links from any page's body content"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/a",
+            "type": "product",
+            "reasons": [
+              "PageRank percentile 0.25 (rank 7 of 9)"
+            ]
+          },
+          {
+            "url": "http://127.0.0.1:8099/products/b",
+            "type": "product",
+            "reasons": [
+              "PageRank percentile 0.12 (rank 8 of 9)",
+              "no links from any page's body content"
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "F-004",
+      "title": "Pages that appear only in the footer or global nav",
+      "severity": "high",
+      "evidence": "4 page(s) receive inbound links exclusively from site-wide boilerplate (header/footer/nav) and never from the body of any page: http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/legacy, http://127.0.0.1:8099/pricing, http://127.0.0.1:8099/products/b. Nothing in the site's actual content ever leads a reader to them, and repeated boilerplate links carry little weight. [Escalated: 3 of the affected pages are commercially important (http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/pricing, http://127.0.0.1:8099/products/b).]",
+      "suggested_action": {
+        "summary": "Link these pages from the body copy of the pages whose readers need them - a product page should link its own pricing, a service page its own case studies.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "A",
+      "detection": "hybrid",
+      "confidence": "medium",
+      "affected_urls": [
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 4,
+      "pagerank_mass_affected": 0.4926,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {}
+    },
+    {
+      "id": "F-005",
+      "title": "Page content only exists after JavaScript runs",
+      "severity": "high",
+      "evidence": "2 of 9 crawled pages return almost no readable text in the HTML the server actually sends, while carrying client-side app markers. These pages hold 23.9% of the site's internal PageRank. Examples: http://127.0.0.1:8099/products/b (only 22 words of text in the served HTML, empty app shell markers: react-root,next-data); http://127.0.0.1:8099/products/a (only 22 words of text in the served HTML, empty app shell markers: react-root)",
+      "suggested_action": {
+        "summary": "Server-render (or pre-render) the primary content of these pages so the served HTML already contains the headline, the description and the key facts. A static HTML snapshot for crawlers is enough; the interactive app can hydrate on top of it.",
+        "priority": "high",
+        "details": "Retrieval agents fetch HTML and mostly do not execute JavaScript. Anything assembled in the browser is invisible to them even though it looks fine to a human.",
+        "verification": "curl -s <url> | wc -c, then check the visible facts appear in that raw output rather than only in the rendered page."
+      },
+      "category": "discoverability",
+      "mechanism": "C",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 2,
+      "pagerank_mass_affected": 0.239,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-006",
+      "title": "The site never links itself to any other profile of the same brand",
+      "severity": "high",
+      "evidence": "No sameAs property was found in any structured data across 9 pages. Identity domains linked anywhere on the site: none. Without an explicit link between this site and the brand's other profiles, a machine has nothing to join this entity to what the rest of the web says about it.",
+      "suggested_action": {
+        "summary": "Add a sameAs array to the homepage's Organization JSON-LD listing every authoritative profile of the brand (LinkedIn, Wikidata/Wikipedia if it exists, Crunchbase, GitHub, the main social accounts, Google Business Profile).",
+        "priority": "high",
+        "details": "sameAs is the cheapest disambiguation signal that exists. It is one JSON array and it turns 'a site called X' into 'the X that is also this LinkedIn page and this Wikidata item'.",
+        "verification": "Fetch the homepage, parse the Organization JSON-LD, confirm sameAs lists live URLs that each resolve to the same brand."
+      },
+      "category": "trust",
+      "mechanism": "D",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "freshness-corroboration",
+      "data": {
+        "identity_domains_linked": []
+      }
+    },
+    {
+      "id": "F-007",
+      "title": "robots.txt blocks the crawlers AI assistants use",
+      "severity": "high",
+      "evidence": "robots.txt explicitly disallows 2 AI/assistant user-agents at the site root: GPTBot, ClaudeBot. Assistants that honour these rules cannot fetch this site, so it can never be quoted or cited by them, however good the content is.",
+      "suggested_action": {
+        "summary": "Decide this deliberately: if the brand wants to be cited by AI assistants, allow the retrieval agents (GPTBot, ClaudeBot) while keeping any training-only agents blocked if that is the policy.",
+        "priority": "high",
+        "details": "Blocking a retrieval agent (OAI-SearchBot, ChatGPT-User, Claude-User, PerplexityBot) removes the brand from live answers. Blocking a training agent (GPTBot, CCBot, Google-Extended) only affects model training. These are different decisions and are often conflated in one careless rule.",
+        "verification": "Re-read robots.txt and confirm each retrieval agent you intend to allow has no Disallow: / rule."
+      },
+      "category": "discoverability",
+      "mechanism": "A",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {
+        "blocked_agents": [
+          "GPTBot",
+          "ClaudeBot"
+        ]
+      }
+    },
+    {
+      "id": "F-008",
+      "title": "Structured data is present but does not parse",
+      "severity": "high",
+      "evidence": "1 JSON-LD block(s) fail to parse and are therefore silently ignored by every consumer. First failure: http://127.0.0.1:8099/about -> Expecting value: line 1 column 64 (char 63). No page on the site carries a single valid JSON-LD block, so the site currently has no machine-readable description of itself at all.",
+      "suggested_action": {
+        "summary": "Fix the malformed JSON-LD blocks. Invalid markup is worse than none: it looks correct in the source and is discarded without any warning.",
+        "priority": "high",
+        "details": "",
+        "verification": "Run each block through a JSON parser, then a schema.org validator."
+      },
+      "category": "discoverability",
+      "mechanism": "C",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/about"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {
+        "parse_errors": [
+          [
+            "http://127.0.0.1:8099/about",
+            "Expecting value: line 1 column 64 (char 63)"
+          ]
+        ]
+      }
+    },
+    {
+      "id": "F-009",
+      "title": "Product pages never state what the product is in text",
+      "severity": "high",
+      "evidence": "The served text of the product pages in the supplied evidence contains no sentence describing the product; the excerpt is empty apart from navigation labels.",
+      "suggested_action": {
+        "summary": "Server-render a one-paragraph product description containing the product name, what it does and its price.",
+        "priority": "high",
+        "details": "",
+        "verification": "Fetch the page with curl and confirm the description is present in the raw HTML."
+      },
+      "category": "discoverability",
+      "mechanism": "B",
+      "detection": "agent",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 2,
+      "pagerank_mass_affected": 0.0,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "agent-adjudication",
+      "data": {}
+    },
+    {
+      "id": "F-010",
+      "title": "Most pages have no summary sentence for machines",
+      "severity": "medium",
+      "evidence": "9 of 9 pages have neither a meta description nor og:description.",
+      "suggested_action": {
+        "summary": "Write a one-sentence meta description per page that states plainly what the page contains - this is often the sentence a summariser reuses.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "discoverability",
+      "mechanism": "B",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/",
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 9,
+      "pagerank_mass_affected": 1.0,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-011",
+      "title": "The site's own footer says it has not been touched in years",
+      "severity": "medium",
+      "evidence": "9 page(s) show a copyright year of 2016 or earlier (current year 2026). Examples: http://127.0.0.1:8099/deadend (2016), http://127.0.0.1:8099/legacy (2016), http://127.0.0.1:8099/ (2016). A stale footer year is a cheap, widely-used staleness signal and it is visible on every page.",
+      "suggested_action": {
+        "summary": "Make the footer year dynamic, and - more importantly - confirm the content behind it is still accurate, since the year is only a proxy for the real question.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "trust",
+      "mechanism": "D",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/",
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 9,
+      "pagerank_mass_affected": 1.0,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "freshness-corroboration",
+      "data": {
+        "years": {
+          "http://127.0.0.1:8099/deadend": 2016,
+          "http://127.0.0.1:8099/legacy": 2016,
+          "http://127.0.0.1:8099/": 2016,
+          "http://127.0.0.1:8099/products/b": 2016,
+          "http://127.0.0.1:8099/orphan": 2016,
+          "http://127.0.0.1:8099/products/a": 2016,
+          "http://127.0.0.1:8099/blog/one": 2016,
+          "http://127.0.0.1:8099/pricing": 2016,
+          "http://127.0.0.1:8099/about": 2016
+        }
+      }
+    },
+    {
+      "id": "F-012",
+      "title": "Key pages have no H1",
+      "severity": "medium",
+      "evidence": "2 of the highest-PageRank pages have no <h1>: http://127.0.0.1:8099/products/b, http://127.0.0.1:8099/products/a",
+      "suggested_action": {
+        "summary": "Add one H1 per page stating the page's subject in plain words.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "discoverability",
+      "mechanism": "C",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 2,
+      "pagerank_mass_affected": 0.239,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-013",
+      "title": "Pages offer the reader nowhere to go next",
+      "severity": "medium",
+      "evidence": "1 page(s) contain no internal links at all, and they hold 13.4% of the site's internal PageRank: http://127.0.0.1:8099/deadend. A visitor arriving from an assistant's citation lands, reads, and has no offered next step.",
+      "suggested_action": {
+        "summary": "Give every content page at least one deliberate next step: a related page, the relevant product or pricing page, and a way to get in touch.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "E",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/deadend"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.134,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {}
+    },
+    {
+      "id": "F-014",
+      "title": "Internal links point at pages that do not exist",
+      "severity": "medium",
+      "evidence": "1 internal link(s) across the crawled pages resolve to error responses. Examples: http://127.0.0.1:8099/missing (HTTP 404, linked from 1 page(s))",
+      "suggested_action": {
+        "summary": "Fix or remove these links. Broken links waste crawl budget, and a visitor who hits one from a cited page usually leaves.",
+        "priority": "medium",
+        "details": "",
+        "verification": "Request each target URL and confirm it returns 200, or that no page still links to it."
+      },
+      "category": "engagement",
+      "mechanism": "A",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {
+        "broken_targets": {
+          "http://127.0.0.1:8099/missing": {
+            "status": 404,
+            "linked_from": [
+              "http://127.0.0.1:8099/"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "F-015",
+      "title": "Basic facts about the brand are not stated in extractable text",
+      "severity": "medium",
+      "evidence": "Across 9 crawled pages, no plain-text statement was found for: location, contact. Facts that were found: founding_year, pricing, what_it_does, scale. An assistant asked one of these questions has nothing on this site to quote and will answer from elsewhere, or not at all.",
+      "suggested_action": {
+        "summary": "Add a short, factual block - ideally on the About page and repeated in the footer or an Organization schema - that states each missing fact as a complete sentence: what the brand does, when it was founded, where it is based, and how to contact it.",
+        "priority": "medium",
+        "details": "These are the questions assistants are actually asked about a brand. A fact that exists only in a founder's head, a PDF, or a graphic does not exist for retrieval.",
+        "verification": "Search the served HTML of the About page for each fact as a literal sentence."
+      },
+      "category": "trust",
+      "mechanism": "B",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "freshness-corroboration",
+      "data": {
+        "claims_found": {
+          "founding_year": "get A Widget B Blog About Acme Our Story Acme Widget Co was founded in 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blo",
+          "pricing": "Home About Widget A Widget B Blog Pricing Plans start at $49 per month. Enterprise is custom. Home About Pricing Legacy Contact Widget A Wid",
+          "what_it_does": "Home About Widget A Widget B Blog Acme Widget Co We make widgets. Established some time ago. Our widgets are the best widgets for widget",
+          "scale": "n 2011 in Bengaluru, India. We employ 42 people and ship to 19 countries. Read the blog Home About Pricing Legacy Contact Widget A Widget B Blog © 2016"
+        },
+        "claims_missing": [
+          "location",
+          "leadership",
+          "contact"
+        ]
+      }
+    },
+    {
+      "id": "F-016",
+      "title": "Pages are not set up for mobile screens",
+      "severity": "medium",
+      "evidence": "1 of 9 pages have no viewport meta tag: http://127.0.0.1:8099/products/b. On a phone these render at desktop width and are zoomed out, which is the fastest way to lose a visitor who arrived from a chat answer on their phone.",
+      "suggested_action": {
+        "summary": "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> to every template and check the layout at 375px wide.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "E",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {}
+    },
+    {
+      "id": "F-017",
+      "title": "The homepage never declares what the organisation is",
+      "severity": "medium",
+      "evidence": "The homepage (http://127.0.0.1:8099/) carries no Organization / LocalBusiness / Person / WebSite JSON-LD. Types found there: none",
+      "suggested_action": {
+        "summary": "Add an Organization (or Person, for a personal brand) JSON-LD block to the homepage with name, url, logo, description and sameAs links to the brand's other authoritative profiles.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "discoverability",
+      "mechanism": "C",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-018",
+      "title": "Nothing anchors the brand to an independent record",
+      "severity": "medium",
+      "evidence": "No link to an encyclopedic or database record (Wikipedia, Wikidata, Crunchbase, LinkedIn company page) was found anywhere on the site. Identity references present: none",
+      "suggested_action": {
+        "summary": "Establish and link at least one independent, structured record of the brand, then reference it with sameAs. Where the brand qualifies, a Wikidata item is the highest-leverage single item because so many systems resolve entities through it.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "trust",
+      "mechanism": "D",
+      "detection": "deterministic",
+      "confidence": "medium",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "freshness-corroboration",
+      "data": {}
+    },
+    {
+      "id": "F-019",
+      "title": "Every page looks equally important - there is no hierarchy",
+      "severity": "medium",
+      "evidence": "PageRank is almost perfectly flat across 9 pages (Gini 0.093, normalised entropy 0.979) and 44% of pages receive inbound links only from boilerplate. The link structure is a repeated menu rather than a considered path: nothing signals what matters most, to a reader or to a crawler.",
+      "suggested_action": {
+        "summary": "Introduce a real hierarchy: hub pages per theme, body-copy links from general pages down to specific ones, and fewer, more purposeful global nav entries.",
+        "priority": "medium",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "E",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {
+        "pagerank_gini": 0.0931,
+        "entropy": 0.9786
+      }
+    },
+    {
+      "id": "F-020",
+      "title": "The site is the only place its claims appear",
+      "severity": "medium",
+      "evidence": "The crawled pages link out to 0 non-social external domain(s) and no press/news/coverage section was found. Nothing on the site points at an independent source that repeats any of its claims.",
+      "suggested_action": {
+        "summary": "Build and surface a corroboration trail: a press/coverage page linking to third-party write-ups, citations of the studies or data you quote, customer stories hosted elsewhere, and profiles on the directories that matter in your category.",
+        "priority": "medium",
+        "details": "Machines treat a claim repeated across independent domains as more reliable than a claim that lives in exactly one place. A brand with no external footprint is fragile even when everything it says is true.",
+        "verification": ""
+      },
+      "category": "trust",
+      "mechanism": "D",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "site",
+      "severity_reason": "base severity for this check",
+      "produced_by": "freshness-corroboration",
+      "data": {
+        "external_domains_sample": []
+      }
+    },
+    {
+      "id": "F-021",
+      "title": "Pages cannot be reached by following links from the homepage",
+      "severity": "medium",
+      "evidence": "1 crawled page(s) are not reachable from the homepage by any chain of internal links (they were found only via the sitemap or an external reference): http://127.0.0.1:8099/orphan. A visitor who lands on the homepage can never arrive there, and a crawler that follows links will not find them either.",
+      "suggested_action": {
+        "summary": "Link these pages from the navigation, a hub/section page, or from the related content that should lead to them. Being in the sitemap is not a substitute for being reachable.",
+        "priority": "medium",
+        "details": "Discoverability and engagement fail together here: the same missing link hides the page from the crawler and from the reader.",
+        "verification": "Click from the homepage to the page without using search or the URL bar. If you cannot, the link is still missing."
+      },
+      "category": "engagement",
+      "mechanism": "A",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/orphan"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.0293,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {}
+    },
+    {
+      "id": "F-022",
+      "title": "Key pages declare no canonical URL",
+      "severity": "low",
+      "evidence": "9 of the highest-PageRank pages have no rel=canonical.",
+      "suggested_action": {
+        "summary": "Add a self-referencing rel=canonical to each page template so parameter and tracking variants consolidate onto one URL.",
+        "priority": "low",
+        "details": "",
+        "verification": ""
+      },
+      "category": "discoverability",
+      "mechanism": "D",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/",
+        "http://127.0.0.1:8099/about",
+        "http://127.0.0.1:8099/blog/one",
+        "http://127.0.0.1:8099/deadend",
+        "http://127.0.0.1:8099/legacy",
+        "http://127.0.0.1:8099/orphan",
+        "http://127.0.0.1:8099/pricing",
+        "http://127.0.0.1:8099/products/a",
+        "http://127.0.0.1:8099/products/b"
+      ],
+      "affected_count": 9,
+      "pagerank_mass_affected": 1.0,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "crawl-render-audit",
+      "data": {}
+    },
+    {
+      "id": "F-023",
+      "title": "Pages carry more than one top-level headline",
+      "severity": "low",
+      "evidence": "1 page(s) contain multiple <h1> elements: http://127.0.0.1:8099/about. Both a reader skimming and a machine summarising have to guess which one is the page's subject.",
+      "suggested_action": {
+        "summary": "Use exactly one H1 per page - the page's subject - and demote the rest to H2.",
+        "priority": "low",
+        "details": "",
+        "verification": ""
+      },
+      "category": "engagement",
+      "mechanism": "C",
+      "detection": "deterministic",
+      "confidence": "high",
+      "affected_urls": [
+        "http://127.0.0.1:8099/about"
+      ],
+      "affected_count": 1,
+      "pagerank_mass_affected": 0.1195,
+      "scope": "pages",
+      "severity_reason": "base severity for this check",
+      "produced_by": "engagement-audit",
+      "data": {}
+    }
+  ],
+  "suggested_actions_prioritised": [
+    {
+      "rank": 1,
+      "finding_id": "F-001",
+      "action": "Add real prose to these pages - at minimum a sentence that states what the page is about in plain, quotable language.",
+      "priority": "medium",
+      "why_now": "escalated: affected pages carry 76% of the site's internal PageRank",
+      "affects": 7
+    },
+    {
+      "rank": 2,
+      "finding_id": "F-002",
+      "action": "Add one clear, specific next step per page, worded as the action the reader wants (\"See pricing\", \"Book a 20-minute call\") rather than a generic \"Learn more\".",
+      "priority": "medium",
+      "why_now": "escalated: affected pages carry 75% of the site's internal PageRank",
+      "affects": 7
+    },
+    {
+      "rank": 3,
+      "finding_id": "F-003",
+      "action": "Link these pages from the body content of the pages that already hold the site's link weight, and add them to the primary navigation where they belong.",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 4
+    },
+    {
+      "rank": 4,
+      "finding_id": "F-004",
+      "action": "Link these pages from the body copy of the pages whose readers need them - a product page should link its own pricing, a service page its own case studies.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 4
+    },
+    {
+      "rank": 5,
+      "finding_id": "F-005",
+      "action": "Server-render (or pre-render) the primary content of these pages so the served HTML already contains the headline, the description and the key facts. A static HTML snapshot for crawlers is enough; the interactive app can hydrate on top of it.",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 2
+    },
+    {
+      "rank": 6,
+      "finding_id": "F-006",
+      "action": "Add a sameAs array to the homepage's Organization JSON-LD listing every authoritative profile of the brand (LinkedIn, Wikidata/Wikipedia if it exists, Crunchbase, GitHub, the main social accounts, Google Business Profile).",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 7,
+      "finding_id": "F-007",
+      "action": "Decide this deliberately: if the brand wants to be cited by AI assistants, allow the retrieval agents (GPTBot, ClaudeBot) while keeping any training-only agents blocked if that is the policy.",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 8,
+      "finding_id": "F-008",
+      "action": "Fix the malformed JSON-LD blocks. Invalid markup is worse than none: it looks correct in the source and is discarded without any warning.",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 9,
+      "finding_id": "F-009",
+      "action": "Server-render a one-paragraph product description containing the product name, what it does and its price.",
+      "priority": "high",
+      "why_now": "base severity for this check",
+      "affects": 2
+    },
+    {
+      "rank": 10,
+      "finding_id": "F-010",
+      "action": "Write a one-sentence meta description per page that states plainly what the page contains - this is often the sentence a summariser reuses.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 9
+    },
+    {
+      "rank": 11,
+      "finding_id": "F-011",
+      "action": "Make the footer year dynamic, and - more importantly - confirm the content behind it is still accurate, since the year is only a proxy for the real question.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 9
+    },
+    {
+      "rank": 12,
+      "finding_id": "F-012",
+      "action": "Add one H1 per page stating the page's subject in plain words.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 2
+    },
+    {
+      "rank": 13,
+      "finding_id": "F-013",
+      "action": "Give every content page at least one deliberate next step: a related page, the relevant product or pricing page, and a way to get in touch.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 14,
+      "finding_id": "F-014",
+      "action": "Fix or remove these links. Broken links waste crawl budget, and a visitor who hits one from a cited page usually leaves.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 15,
+      "finding_id": "F-015",
+      "action": "Add a short, factual block - ideally on the About page and repeated in the footer or an Organization schema - that states each missing fact as a complete sentence: what the brand does, when it was founded, where it is based, and how to contact it.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 16,
+      "finding_id": "F-016",
+      "action": "Add <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"> to every template and check the layout at 375px wide.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 17,
+      "finding_id": "F-017",
+      "action": "Add an Organization (or Person, for a personal brand) JSON-LD block to the homepage with name, url, logo, description and sameAs links to the brand's other authoritative profiles.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 18,
+      "finding_id": "F-018",
+      "action": "Establish and link at least one independent, structured record of the brand, then reference it with sameAs. Where the brand qualifies, a Wikidata item is the highest-leverage single item because so many systems resolve entities through it.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 19,
+      "finding_id": "F-019",
+      "action": "Introduce a real hierarchy: hub pages per theme, body-copy links from general pages down to specific ones, and fewer, more purposeful global nav entries.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 20,
+      "finding_id": "F-020",
+      "action": "Build and surface a corroboration trail: a press/coverage page linking to third-party write-ups, citations of the studies or data you quote, customer stories hosted elsewhere, and profiles on the directories that matter in your category.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 21,
+      "finding_id": "F-021",
+      "action": "Link these pages from the navigation, a hub/section page, or from the related content that should lead to them. Being in the sitemap is not a substitute for being reachable.",
+      "priority": "medium",
+      "why_now": "base severity for this check",
+      "affects": 1
+    },
+    {
+      "rank": 22,
+      "finding_id": "F-022",
+      "action": "Add a self-referencing rel=canonical to each page template so parameter and tracking variants consolidate onto one URL.",
+      "priority": "low",
+      "why_now": "base severity for this check",
+      "affects": 9
+    },
+    {
+      "rank": 23,
+      "finding_id": "F-023",
+      "action": "Use exactly one H1 per page - the page's subject - and demote the rest to H2.",
+      "priority": "low",
+      "why_now": "base severity for this check",
+      "affects": 1
+    }
+  ],
+  "proactive_recommendations": [
+    {
+      "key": "publish-llms-txt",
+      "skill": "crawl-render-audit",
+      "title": "Publish an /llms.txt map for AI agents",
+      "rationale": "No /llms.txt is served. It is an emerging, cheap convention: a plain-text index of the pages and facts you want an agent to use, in the format agents read most reliably. It costs one file and gives retrieval agents a curated entry point instead of leaving them to guess from navigation.",
+      "priority": "low",
+      "effort": "low"
+    },
+    {
+      "key": "quotable-fact-block",
+      "skill": "crawl-render-audit",
+      "title": "Add a short, plainly-worded fact block to the highest-PageRank pages",
+      "rationale": "Assistants quote the sentence that is easiest to lift. Two or three declarative sentences near the top of http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/, http://127.0.0.1:8099/about - what the brand is, what it sells, who it is for - give retrieval something unambiguous to copy, whether or not any defect exists today.",
+      "priority": "medium",
+      "effort": "low"
+    },
+    {
+      "key": "publish-a-facts-page",
+      "skill": "freshness-corroboration",
+      "title": "Publish a single canonical 'facts about us' page",
+      "rationale": "One page that states the brand's name, founding year, location, leadership, scale, pricing shape and one-line description as plain sentences gives every retrieval system a single, unambiguous source to lift from - and gives journalists and directories something to copy accurately, which is how corroboration gets built in the first place.",
+      "priority": "medium",
+      "effort": "low"
+    },
+    {
+      "key": "seed-independent-records",
+      "skill": "freshness-corroboration",
+      "title": "Seed and maintain independent records of the brand",
+      "rationale": "Corroboration cannot be created on your own domain. Claiming and keeping current the profiles that matter in the category (Wikidata where eligible, LinkedIn, industry directories, app or marketplace listings) is what turns a single-source claim into a repeated one.",
+      "priority": "medium",
+      "effort": "medium"
+    },
+    {
+      "key": "answer-the-question-that-cited-you",
+      "skill": "engagement-audit",
+      "title": "Give the top-PageRank pages a direct answer section",
+      "rationale": "Visitors arriving from an assistant already have a question in mind. A short, plainly-worded answer block near the top of the highest-PageRank pages (http://127.0.0.1:8099/deadend, http://127.0.0.1:8099/, http://127.0.0.1:8099/about) serves that visitor and is also the text most likely to be quoted next time.",
+      "priority": "medium",
+      "effort": "low"
+    },
+    {
+      "key": "cross-link-by-intent",
+      "skill": "engagement-audit",
+      "title": "Cross-link content pages by reader intent, not only by menu",
+      "rationale": "Contextual links inside body copy are what turn a single cited page into a visit. They also redistribute PageRank towards the pages that convert, instead of concentrating it on the homepage.",
+      "priority": "low",
+      "effort": "low"
+    },
+    {
+      "key": "publish-product-specs-as-text",
+      "title": "Publish product specifications as HTML text",
+      "rationale": "Specification tables are the most quotable thing a product page can offer an assistant.",
+      "priority": "medium",
+      "effort": "low"
+    }
+  ],
+  "scores": {
+    "discoverability": 23,
+    "trust": 68,
+    "engagement": 37,
+    "method": "100 minus 25/12/5/2 per critical/high/medium/low finding in that category, floored at 0. A comparison aid between runs of the same site, not an absolute rating."
+  },
+  "coverage": {
+    "pages_crawled": 10,
+    "pages_in_graph": 9,
+    "deep_checked_pages": 9,
+    "crawl_seconds": 0.27,
+    "collect_seconds": 0.46,
+    "caps": {
+      "budget_seconds": 45.0,
+      "concurrency": 4,
+      "crawl_delay_capped": false,
+      "delay_used": 0.05,
+      "max_depth": 4,
+      "max_pages": 30,
+      "timeout": 8.0
+    },
+    "robots_respected": true,
+    "read_only": true
+  },
+  "graph_summary": {
+    "avg_depth": 0.89,
+    "avg_out_degree": 6.33,
+    "boilerplate_only_pages": 4,
+    "boilerplate_only_ratio": 0.444,
+    "broken_internal_pages": 1,
+    "crawl_truncated": false,
+    "dangling_pages": 1,
+    "dangling_ratio": 0.111,
+    "deep_pages_4plus_hops": 0,
+    "edges": 57,
+    "link_discovery_exhausted": true,
+    "max_depth_seen": 1,
+    "median_response_ms": 2,
+    "nav_core_size": 8,
+    "nodes": 9,
+    "orphan_pages": 1,
+    "pagerank_entropy_normalised": 0.9786,
+    "pagerank_gini": 0.0931,
+    "pagerank_iterations": 8,
+    "pagerank_mass_top3": 0.3731,
+    "sitemap_seeded_pages": 1,
+    "unreachable_from_home": 1
+  },
+  "agent_adjudication": {
+    "applied": true,
+    "page_types_supplied": 9,
+    "gate_decisions": 2,
+    "agent_findings_accepted": 1,
+    "agent_findings_rejected": [
+      {
+        "title": "The company was founded in 1998 and this is not stated",
+        "reason": "affected_urls not in the crawled set: https://not-a-crawled-url.example/x"
+      }
+    ],
+    "findings_suppressed_by_gate": [],
+    "tool_availability": {
+      "web_search": false,
+      "fetch": false
+    }
+  },
+  "limitations": [
+    "Off-site corroboration was not verified in this run (no web-search tool reported). Trust findings are based on on-site evidence only."
+  ]
+}
